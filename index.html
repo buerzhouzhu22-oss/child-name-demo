@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童识字小报生成器</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- 更新提示 -->
+    <div id="updateNotice" style="background: linear-gradient(135deg, #FFE66D 0%, #FFD93D 100%); color: #2D3436; padding: 10px 20px; border-radius: 10px; margin-bottom: 20px; text-align: center; font-weight: 600;">
+        🔄 代码已更新！如果遇到问题，请 <strong style="text-decoration: underline; cursor: pointer;" onclick="location.reload()">刷新页面</strong>
+        <span style="margin-left: 20px; cursor: pointer; color: #2D3436;" onclick="document.getElementById('updateNotice').style.display='none'">✕</span>
+    </div>
+
+    <div class="container">
+        <!-- 头部区域 -->
+        <header class="header">
+            <h1 class="title">
+                <span class="emoji">🎨</span>
+                儿童识字小报生成器
+                <span class="emoji">📚</span>
+            </h1>
+            <div class="api-key-section">
+                <label for="apiKey">API Key：</label>
+                <input type="password" id="apiKey" placeholder="请输入您的API Key" />
+                <button class="btn-save" onclick="saveApiKey()">保存</button>
+            </div>
+        </header>
+
+        <!-- 主体区域 -->
+        <main class="main-content">
+            <!-- 左侧：主题选择区 -->
+            <section class="theme-section">
+                <h2>🌟 选择主题</h2>
+                <div class="themes-grid" id="themesGrid">
+                    <!-- 主题卡片将通过JS动态生成 -->
+                </div>
+            </section>
+
+            <!-- 右侧：参数配置和结果展示区 -->
+            <section class="result-section">
+                <!-- 参数配置区 -->
+                <div class="config-panel">
+                    <h2>⚙️ 配置小报</h2>
+                    <div class="config-item">
+                        <label for="titleSelect">选择标题：</label>
+                        <select id="titleSelect" onchange="updateTitle()">
+                            <option value="">请先选择主题</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label for="titleInput">自定义标题：</label>
+                        <input type="text" id="titleInput" placeholder="输入小报标题" />
+                    </div>
+
+                    <!-- 词汇预览区 -->
+                    <div class="vocab-preview" id="vocabPreview">
+                        <h3>📝 识字词汇</h3>
+                        <div class="vocab-categories">
+                            <div class="vocab-category">
+                                <h4>🎭 核心角色与设施</h4>
+                                <div class="vocab-list" id="vocabCore"></div>
+                            </div>
+                            <div class="vocab-category">
+                                <h4>🎒 常见物品/工具</h4>
+                                <div class="vocab-list" id="vocabCommon"></div>
+                            </div>
+                            <div class="vocab-category">
+                                <h4>🏠 环境与装饰</h4>
+                                <div class="vocab-list" id="vocabEnvironment"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 测试按钮 -->
+                    <button class="btn-save" onclick="testConnection()" style="margin-top: 10px; background: #AA96DA;">
+                        <span class="btn-icon">🔧</span>
+                        测试连接
+                    </button>
+
+                    <!-- 生成按钮 -->
+                    <button class="btn-generate" id="btnGenerate" onclick="startGeneration()" disabled>
+                        <span class="btn-icon">✨</span>
+                        开始生成小报
+                    </button>
+                </div>
+
+                <!-- 结果展示区 -->
+                <div class="result-panel" id="resultPanel">
+                    <h2>🖼️ 生成结果</h2>
+
+                    <!-- 状态显示 -->
+                    <div class="status-box" id="statusBox">
+                        <p class="status-text">请先选择主题，然后输入API Key并保存</p>
+                    </div>
+
+                    <!-- 状态详情 -->
+                    <div class="status-details" id="statusDetails" style="display: none; background: #F8F9FA; padding: 15px; border-radius: 12px; margin-top: 15px; border: 2px solid #E0E0E0;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 24px;">🔄</span>
+                            <div>
+                                <div style="font-weight: bold; color: #FF6B9D;" id="statusTitle">处理中</div>
+                                <div style="font-size: 0.9rem; color: #636E72;" id="statusDesc">正在创建任务...</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.85rem; color: #B2BEC3;">
+                            任务ID: <span id="taskIdDisplay">-</span>
+                        </div>
+                    </div>
+
+                    <!-- 进度条 -->
+                    <div class="progress-bar" id="progressBar" style="display: none;">
+                        <div class="progress-fill" id="progressFill"></div>
+                        <span class="progress-text" id="progressText">0%</span>
+                    </div>
+
+                    <!-- 图片展示 -->
+                    <div class="image-container" id="imageContainer" style="display: none;">
+                        <img id="resultImage" alt="生成的识字小报" />
+                        <div class="image-actions">
+                            <button class="btn-download" onclick="downloadImage()">
+                                <span class="btn-icon">💾</span>
+                                下载图片
+                            </button>
+                            <button class="btn-retry" onclick="retryGeneration()">
+                                <span class="btn-icon">🔄</span>
+                                重新生成
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 历史记录 -->
+                    <div class="history-section" id="historySection">
+                        <h3>📅 历史记录</h3>
+                        <div class="history-list" id="historyList">
+                            <p class="empty-history">暂无历史记录</p>
+                        </div>
+                        <button class="btn-clear-history" onclick="clearHistory()">
+                            <span class="btn-icon">🗑️</span>
+                            清空历史
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 调试信息区域（默认显示） -->
+        <div id="debugPanel" style="display: block; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.9); color: #fff; padding: 15px; max-height: 250px; overflow-y: auto; z-index: 10000; border-top: 3px solid #4ECDC4;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="margin: 0; font-size: 14px;">🔧 调试日志 (查看问题原因) - 如果有问题，请截图发送给开发者</h3>
+                <div>
+                    <button onclick="clearDebugLogs()" style="background: #FF6B9D; color: white; border: none; padding: 5px 12px; border-radius: 12px; cursor: pointer; font-weight: bold; margin-right: 10px;">清空</button>
+                    <button onclick="document.getElementById('debugPanel').style.display = 'none'" style="background: #FF6B9D; color: white; border: none; padding: 5px 12px; border-radius: 12px; cursor: pointer; font-weight: bold;">关闭</button>
+                </div>
+            </div>
+            <pre id="debugLogs" style="margin: 0; font-size: 11px; white-space: pre-wrap; word-wrap: break-word; line-height: 1.4;">正在加载...</pre>
+        </div>
+
+        <!-- 底部说明 -->
+        <footer class="footer">
+            <div class="footer-content">
+                <h3>📖 使用说明</h3>
+                <ol class="instructions">
+                    <li>在上方输入框中填写您的 <a href="https://kie.ai/api-key" target="_blank">Z Image API Key</a> 并点击保存</li>
+                    <li>从左侧选择一个主题（如超市、医院、公园等）</li>
+                    <li>选择或自定义小报标题</li>
+                    <li>点击"开始生成小报"按钮</li>
+                    <li>等待AI生成完成后，可以下载图片</li>
+                </ol>
+
+                <!-- 故障排除 -->
+                <div class="troubleshooting" style="background: #FFF5E6; padding: 15px; border-radius: 12px; margin-top: 15px; border: 2px solid #FFE66D;">
+                    <h4 style="margin-top: 0; color: #FF6B9D;">❓ 遇到问题？</h4>
+                    <ul style="margin-bottom: 0; color: #636E72; font-size: 0.9rem;">
+                        <li><strong>点击按钮没反应：</strong> 查看页面底部的调试日志，或按 F12 打开控制台查看错误</li>
+                        <li><strong>提示 API Key 无效：</strong> 请确认从 <a href="https://kie.ai/api-key" target="_blank">https://kie.ai/api-key</a> 获取了正确的 Key</li>
+                        <li><strong>提示余额不足：</strong> 请到 <a href="https://kie.ai" target="_blank">kie.ai</a> 充值</li>
+                        <li><strong>生成一直等待：</strong> AI绘图通常需要30-60秒，请耐心等待</li>
+                        <li><strong>下载按钮不显示：</strong> 只有小报生成成功后才会显示下载按钮</li>
+                    </ul>
+                </div>
+
+                <p class="footer-note">💡 提示：适合5-9岁儿童认字与看图识物，每个主题包含15-20个汉字和拼音词汇</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="js/themes.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
